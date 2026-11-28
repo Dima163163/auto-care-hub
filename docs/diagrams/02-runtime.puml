@@ -6,7 +6,7 @@ node "Браузер" {
   component "React Router\nв Next client shell" as Browser
 }
 node "Next.js process" {
-  component "App Router\nmetadata / SSR / first paint" as Next
+  component "App Router\nSSR / metadata / sitemap" as Next
   component "/api/* rewrite\nnext.config.ts" as Proxy
 }
 node "Backend entrypoint: server/src/server.ts" {
@@ -24,7 +24,7 @@ cloud "AWS KMS\nDecrypt keyring at startup" as KMS
 Browser --> Next : HTML / JS
 Browser --> Proxy : HTTP /api/...\nWS при relative API base
 Proxy --> API : backend origin + original path
-Next --> API : server public-provider fetch
+Next --> API : public profiles / SEO index
 Browser ..> API : HTTP/WS при absolute API base
 Startup --> API : shouldStartApi(mode)
 Startup --> Worker : shouldStartWorker(mode)

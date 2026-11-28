@@ -4,6 +4,16 @@ import { getAppMetadata, getRouteMetadata, resolveRequestLocale } from './metada
 import { getAuthRouteCopy, shouldNoIndexRoute } from '../shared/config/route-metadata-policy'
 
 describe('route metadata SEO boundaries', () => {
+    it.each([
+        ['en-US,en;q=0.9,ru;q=0.1', 'en'],
+        ['en,ru;q=0', 'en'],
+        ['en;q=0.2,ru-RU;q=0.9', 'ru'],
+        ['ru;q=invalid,en;q=0.5', 'en'],
+        ['ru;q=0,en;q=0', 'en'],
+        ['ru;q=0.7,en;q=0.7', 'ru'],
+    ])('respects browser language weights for %s', (value, expected) => {
+        expect(resolveRequestLocale(new Headers({ 'accept-language': value }))).toBe(expected)
+    })
     it('uses the validated URL locale before the stored language and browser preference', () => {
         const headers = new Headers({
             'x-autocare-request-locale': 'ru',
@@ -31,6 +41,12 @@ describe('route metadata SEO boundaries', () => {
             robots: { index: false },
         })
     })
+    it.each(['es', 'ro'])('restores the saved %s locale without a URL parameter', (locale) => {
+        expect(resolveRequestLocale(new Headers({
+            cookie: `autocare-hub-locale=${locale}`, 'accept-language': 'en-US',
+        }))).toBe(locale)
+    })
+
     it('indexes the canonical service discovery landing page', () => {
         expect(getRouteMetadata('/services').robots).toMatchObject({ index: true, follow: true })
     })

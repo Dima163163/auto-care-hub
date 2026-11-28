@@ -23,4 +23,11 @@ describe('public SEO routes', () => {
         expect(sitemap).toContain('<loc>https://www.example.test/services/provider-1</loc>')
         expect(sitemap).toContain('provider%262')
     })
+
+    it('rejects oversized URL sets and oversized XML instead of emitting an invalid document', () => {
+        expect(() => createSitemapXml('https://example.test', [], Array.from({ length: 50_001 }, (_, i) => String(i))))
+            .toThrow('Sitemap URL limit exceeded')
+        expect(() => createSitemapXml('https://example.test', ['/' + 'x'.repeat(52_428_800)], []))
+            .toThrow('Sitemap byte limit exceeded')
+    })
 })

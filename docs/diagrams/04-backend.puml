@@ -9,7 +9,7 @@ package "Identity / platform" {
 }
 package "modules/autocare" {
   component "autocare.routes.ts\ninput normalization / route guards" as Routes
-  component "Catalog / providers\ncatalog-read / provider-discovery\nprovider-workspace / resources / media" as Providers
+  component "Catalog / providers\ncatalog / SQL page / SEO index\nprovider-workspace / resources / media" as Providers
   component "Requests\nrequest-create / read (cursor pages) / quote\ntransition / reschedule / availability" as Requests
   component "Chat\nchat-read / messaging / attachment\nrequest-conversation / gateway" as Chat
   component "Quality / marketplace\nreviews / moderation / trust-score\nbonus / guarantee / broadcast" as Quality

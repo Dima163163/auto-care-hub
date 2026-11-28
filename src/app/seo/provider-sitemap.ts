@@ -1,58 +1,46 @@
-type AutoCareMarket = { id: string; launchReady: boolean }
-type AutoCareDiscoveryPage = {
-    items: { provider: { id: string } }[]
-    nextCursor: string | null
-}
+import { z } from 'zod'
 
-const pageSize = 50
-const maxMarkets = 100
-const maxPagesPerMarket = 1_000
-const maxSitemapProviders = 49_989
+const providerPageSchema = z.object({
+    items: z.array(z.string().uuid()).max(5000),
+    nextCursor: z.string().uuid().nullable(),
+}).strict()
 
 function getApiOrigin() {
     return new URL(process.env.NEXT_PUBLIC_API_ORIGIN ?? 'http://127.0.0.1:4000')
 }
 
-async function fetchJson<T>(url: URL): Promise<T | null> {
-    try {
-        const response = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(5_000) })
-        if (!response.ok) return null
-        return await response.json() as T
-    } catch {
-        return null
-    }
+async function fetchProviderPage(url: URL, deadline: AbortSignal) {
+    const response = await fetch(url, {
+        next: { revalidate: 300 },
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(5_000)]),
+    })
+    if (!response.ok) throw new Error('Public provider inventory unavailable')
+    return providerPageSchema.parse(await response.json())
 }
 
-export async function getPublicAutoCareProviderIds(prerenderProviderIds = process.env.NEXT_PUBLIC_PRERENDER_PROVIDER_IDS ?? '') {
-    const apiOrigin = getApiOrigin()
-    const markets = await fetchJson<AutoCareMarket[]>(new URL('/v1/markets', apiOrigin))
-    const providerIds = new Set(
-        prerenderProviderIds
-            .split(',')
-            .map((providerId) => providerId.trim())
-            .filter((providerId) => /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(providerId)),
-    )
-    if (!Array.isArray(markets)) return [...providerIds]
+export function getPrerenderProviderIds(value = process.env.NEXT_PUBLIC_PRERENDER_PROVIDER_IDS ?? '') {
+    return [...new Set(value.split(',').map((id) => id.trim())
+        .filter((id) => /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(id)))]
+}
 
-    for (const market of markets.filter((item) => item.launchReady).slice(0, maxMarkets)) {
-        let cursor: string | null = null
-        for (let pageNumber = 0; pageNumber < maxPagesPerMarket && providerIds.size < maxSitemapProviders; pageNumber += 1) {
-            const discoveryUrl = new URL('/v1/discovery/providers', apiOrigin)
-            discoveryUrl.searchParams.set('marketId', market.id)
-            discoveryUrl.searchParams.set('radiusKm', '500')
-            discoveryUrl.searchParams.set('limit', String(pageSize))
-            if (cursor) discoveryUrl.searchParams.set('cursor', cursor)
-
-            const page = await fetchJson<AutoCareDiscoveryPage>(discoveryUrl)
-            if (!page || !Array.isArray(page.items)) break
-            for (const item of page.items) {
-                if (typeof item?.provider?.id === 'string') providerIds.add(item.provider.id)
-            }
-            cursor = page.nextCursor
-            if (!cursor || page.items.length === 0) break
+export async function getPublicAutoCareProviderIds() {
+    const providerIds = new Set<string>()
+    const deadline = AbortSignal.timeout(20_000)
+    let cursor: string | null = null
+    do {
+        deadline.throwIfAborted()
+        const url = new URL('/v1/seo/providers', getApiOrigin())
+        url.searchParams.set('limit', '5000')
+        if (cursor) url.searchParams.set('cursor', cursor)
+        const page = await fetchProviderPage(url, deadline)
+        if (page.items.some((id, index) => id <= (page.items[index - 1] ?? cursor ?? ''))) {
+            throw new Error('Public provider inventory did not advance')
         }
-        if (providerIds.size >= maxSitemapProviders) break
-    }
-
+        if (page.nextCursor && (page.items.length === 0 || page.nextCursor !== page.items.at(-1))) {
+            throw new Error('Public provider inventory cursor is invalid')
+        }
+        for (const id of page.items) providerIds.add(id)
+        cursor = page.nextCursor
+    } while (cursor)
     return [...providerIds]
 }

@@ -1,7 +1,7 @@
 import { NextClientApp } from '@/app/next/NextClientApp'
 import { getRequestLocale, getRouteMetadata } from '@/app/metadata'
 import { getServerPublicProviderProfile } from '@/app/server-provider'
-import { getPublicAutoCareProviderIds } from '@/app/seo/provider-sitemap'
+import { getPrerenderProviderIds } from '@/app/seo/provider-sitemap'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -13,7 +13,7 @@ export const dynamicParams = true
 
 // eslint-disable-next-line react-refresh/only-export-components -- Next.js route data exports belong beside the route component.
 export async function generateStaticParams() {
-    const providerIds = await getPublicAutoCareProviderIds(process.env.NEXT_PUBLIC_PRERENDER_PROVIDER_IDS)
+    const providerIds = getPrerenderProviderIds(process.env.NEXT_PUBLIC_PRERENDER_PROVIDER_IDS)
     return providerIds.map((providerId) => ({ providerId }))
 }
 

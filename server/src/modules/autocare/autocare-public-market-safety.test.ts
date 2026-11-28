@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mocks = vi.hoisted(() => ({ getRepository: vi.fn() }))
+const mocks = vi.hoisted(() => ({ getRepository: vi.fn(), query: vi.fn() }))
 
 vi.mock('../../database/data-source.js', () => ({ AppDataSource: mocks }))
 
@@ -34,7 +34,10 @@ const readyMarket = {
 }
 
 describe('public launch-ready market boundaries', () => {
-    beforeEach(() => mocks.getRepository.mockReset())
+    beforeEach(() => {
+        mocks.getRepository.mockReset()
+        mocks.query.mockReset().mockResolvedValue([{ totalCount: '0', items: [] }])
+    })
 
     it('advertises only persisted markets that are launch ready', async () => {
         const hiddenMarket = { ...readyMarket, id: 'market-hidden', cityCode: 'hidden', launchReady: false }
@@ -187,21 +190,9 @@ describe('public launch-ready market boundaries', () => {
             findOneBy: vi.fn().mockResolvedValue(null),
             find: vi.fn().mockResolvedValue([readyMarket]),
         }
-        const queryBuilder = {
-            innerJoin: vi.fn().mockReturnThis(),
-            select: vi.fn().mockReturnThis(),
-            addSelect: vi.fn().mockReturnThis(),
-            orderBy: vi.fn().mockReturnThis(),
-            addOrderBy: vi.fn().mockReturnThis(),
-            take: vi.fn().mockReturnThis(),
-            andWhere: vi.fn().mockReturnThis(),
-            getRawMany: vi.fn().mockResolvedValue([]),
-        }
-        const locationRepository = { createQueryBuilder: vi.fn().mockReturnValue(queryBuilder) }
         mocks.getRepository.mockImplementation((entity: unknown) => {
             if (entity === AutomotiveMarketEntity) return marketRepository
             if (entity === AutomotiveMarketCountryEntity) return { find: vi.fn().mockResolvedValue([{ id: 'country-1' }]) }
-            if (entity === AutomotiveServiceLocationEntity) return locationRepository
             if (entity === AutomotiveProviderEntity || entity === AutomotiveServiceOfferingEntity || entity === AutomotiveServiceDefinitionEntity) return { find: vi.fn().mockResolvedValue([]), findByIds: vi.fn().mockResolvedValue([]) }
             return { find: vi.fn().mockResolvedValue([]), findOneBy: vi.fn().mockResolvedValue(null) }
         })
@@ -212,11 +203,9 @@ describe('public launch-ready market boundaries', () => {
             where: { launchReady: true },
             select: { id: true, countryId: true, countryCode: true, launchReady: true },
         })
-        expect(queryBuilder.innerJoin).toHaveBeenCalledWith(
-            AutomotiveMarketEntity,
-            'market',
-            'market.id = location.marketId AND market.launchReady = true AND market.countryCode = ANY(:enabledCountryCodes)',
-            { enabledCountryCodes: ['RU'] },
+        expect(mocks.query).toHaveBeenCalledWith(
+            expect.stringContaining('market."launchReady"'),
+            expect.arrayContaining([['RU']]),
         )
     })
 

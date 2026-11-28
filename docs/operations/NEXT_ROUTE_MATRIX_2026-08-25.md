@@ -1,5 +1,10 @@
 # Next.js route matrix
 
+28 ноября 2026. Серверные XML-маршруты /sitemap.xml и /sitemaps/:page
+принадлежат Next route handlers и не входят в React Router.
+Небольшой каталог получает один urlset, большой — sitemapindex с частями.
+Ссылки частей содержат snapshot SHA-256, смена списка даёт 503/no-store.
+
 Updated: 2026-08-26
 
 The production web process is `next start`. The existing feature tree is still

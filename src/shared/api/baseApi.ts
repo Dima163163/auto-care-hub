@@ -20,7 +20,7 @@ import {
     getCsrfToken,
     setCsrfToken,
 } from '@/shared/lib/csrf-token'
-import { getStoredLocale } from '@/shared/config/i18n'
+import { getInitialLocale } from '@/shared/config/i18n'
 import { refreshAccessTokenSingleFlight } from './refresh-access-token'
 import {
     parseAccessTokenResponse,
@@ -221,7 +221,7 @@ const rawBaseQuery = fetchBaseQuery({
         headers.set('Authorization', `Bearer ${accessToken}`)
     }
 
-    headers.set('Accept-Language', getStoredLocale())
+    headers.set('Accept-Language', getInitialLocale())
 
     if (!IS_REAL_API && typeof window !== 'undefined') {
         const mockState = window.localStorage.getItem('autocare-mock-state')
