@@ -1,5 +1,31 @@
 # AutoCare Hub Project Context
 
+## Текущий выпуск и SMTP follow-up, 28 ноября 2026
+
+PR №62 объединён после полного Quality PR-push/PR-62 и review Dima163163
+на точном 295f446. Main 37cac4f имеет родителей accc099/295f446, его дерево
+2c6fe955 равно dev. Отдельного main push CI нет после GITHUB_TOKEN merge;
+это не заявляется как дополнительная проверка. PR ancestry создавать и
+объединять не требуется: прежний вывод о безусловном blocker behind был
+ошибочным. Не переносить изменения ветки fix/dev-main-ancestry-2026-11-28.
+
+Текущая ветка fix/local-smtp-delivery-bounds-2026-11-28 начата от dev и
+fast-forward синхронизирована с фактически выпущенным main без изменения
+содержимого. В реальном loopback SMTP подтверждён недостаток сетевых
+ожиданий: SDK по умолчанию допускает idle 10 минут, отчётный бюджет цикла
+60 секунд не отменяет незавершённую отправку. Новые тесты до исправления:
+5 SMTP delivery/retry PASS, 2 timeout FAIL. Подготовлены connection/greeting/
+DNS limits 10s и idle 30s. Это I/O limits, не общий deadline conversation;
+поток данных от медленного peer может продлевать операцию. Установленный
+Nodemailer 10.2.1 не поддерживает AbortSignal отмену sendMail, несмотря
+на описание этой возможности в master документации. SDK не обновлялся.
+Полный quality:backend с 1 738 unit tests и сборкой PASS; итоговый integration
+profile: 35 файлов, 185 PASS / один предусмотренный CI-only skip. Все семь
+настоящих SMTP scenarios PASS. Карта 411 anchors и XML SVG проверены,
+SVG просмотрен после растеризации без нового PlantUML render. Требуется
+один общий PR в dev после окончания дополнительной локальной порции.
+Предыдущие разделы сохраняют исторический статус соответствующих шагов.
+
 ## Текущий порядок выпуска, 28 ноября 2026
 
 PR №60 прошёл полный Quality/Application CI на e916c15 и объединён владельцем

@@ -19,6 +19,12 @@ export class SmtpMailer implements Mailer {
             host: config.host,
             port: config.port,
             secure: config.secure,
+            // Nodemailer's defaults can keep a worker blocked for ten minutes
+            // after maintenance has already reported its cycle timeout.
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            dnsTimeout: 10_000,
+            socketTimeout: 30_000,
             auth: {
                 user: config.user,
                 pass: config.password,

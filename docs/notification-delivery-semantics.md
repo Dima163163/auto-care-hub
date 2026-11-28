@@ -10,6 +10,22 @@ Email delivery is opt-in through the account-level email preference. Booking ema
 
 ## Failure handling
 
+SMTP connection establishment (including DNS) and greeting wait have explicit
+10-second limits; socket inactivity is limited to 30 seconds. The previous
+SDK defaults allowed 2-minute connection establishment and 10-minute idle
+connections. These are I/O limits, not a total SMTP transaction deadline:
+a peer that keeps sending data can extend the transaction. Maintenance's
+cycle reporting timeout does not cancel an active SMTP transaction.
+
+Acceptance uses a loopback SMTP server and disposable PostgreSQL: live links
+must reach SMTP before the event becomes completed; expired links must never
+be transmitted; a temporary recipient rejection must preserve the retry token;
+missing greeting and missing DATA acknowledgement must release the operation
+within the configured idle/greeting budget. An uncertain DATA outcome does
+not establish that the remote server rejected the message; retries may duplicate
+email. Sender-domain authentication and real-provider TLS/delivery remain
+external acceptance.
+
 Outbox events are claimed with a lease, retried with bounded attempts, and moved to `dead_letter` after the final failed attempt. Errors are length-limited before persistence.
 
 Delivery failures retain the token until the final attempt. A failed database

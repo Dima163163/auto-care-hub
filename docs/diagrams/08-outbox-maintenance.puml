@@ -73,9 +73,9 @@ loop scheduled cycle (60s interval)
 end
 note over Worker, Delivery
   Claim/lease дают повторную обработку при сбое.
-  Event identity и downstream idempotency требуют проверки.
-  Quote notification key различает версии; production delivery
-  и downstream deduplication ещё не подтверждены.
+  SMTP connect/greeting <=10s; idle <=30s.
+  I/O-лимиты не задают общий deadline.
+  Production delivery/dedup требуют внешней приёмки.
 end note
 footer outbox.service.ts / field-encryption.ts / maintenance-jobs.service.ts / maintenance-lease.service.ts
 @enduml

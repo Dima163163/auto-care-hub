@@ -1,5 +1,17 @@
 # Current finding disposition — 2026-10-04
 
+**Выпуск и SMTP follow-up, 28 ноября 2026.** PR №62 объединён после полного
+CI/review; деревья main 37cac4f и dev 295f446 равны. Прежняя ancestry-ветка
+не нужна, не объединять её. Новое замечание №11 закрыто локально заданием
+SMTP connection/greeting/DNS limits 10s и idle 30s: до исправления два
+настоящих SMTP timeout scenarios FAIL / пять delivery scenarios PASS,
+после — все семь PASS. Полный quality:backend, 1 738 unit tests и сборка API
+прошли; полный integration: 35 файлов, 185 PASS / один CI-only skip.
+I/O limits не являются общим
+deadline conversation. Реальный sender domain, TLS/provider и SPF/DKIM/DMARC
+остаются внешними условиями, пилот с реальными данными остаётся NO-GO.
+Ниже сохранены исторические статусы соответствующих шагов.
+
 **Текущий статус, 28 ноября 2026.** Все десять замечаний исправлены в dev:
 PR №60 полностью прошёл CI на e916c15 и объединён как e7de335. Владелец
 отложил main до завершения локальной работы. Дополнительные шесть
