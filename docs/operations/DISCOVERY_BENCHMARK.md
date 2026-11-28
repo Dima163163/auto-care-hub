@@ -1,5 +1,14 @@
 # Discovery benchmark
 
+The public discovery service now filters and ranks matching branches in
+PostgreSQL, then returns at most the requested page size plus one lookahead row.
+It selects the cheapest matching offer per branch with a stable offer-ID
+tie break. Counts cover the entire matching catalog and remain exact on an
+empty cursor page. The former 5,000-candidate cap is removed. Business hours,
+public verified-review aggregates and cursor comparisons run before LIMIT.
+The exact count and ranking still require database work over matching rows.
+Measure that cost on the target catalog with the database-backed benchmark.
+
 `npm --prefix server run benchmark:discovery:synthetic` runs the deterministic
 portable baseline against 10,000 and 100,000 synthetic service points. It
 reports p50/p95/p99/max for the bounded distance-ranked page of 20 results.

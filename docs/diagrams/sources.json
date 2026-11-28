@@ -53,7 +53,7 @@
   "sources": [
     {
       "path": "docs/architecture/AUTOCARE_RESPONSIBILITIES.md",
-      "sha256": "4a9c33a07c970067ca384d1dda6fb301ed9c861529b7eff0dee3cd9afe7996f0",
+      "sha256": "7468995bb35474826508f8f012817428729009741bc3b7fc6734523b96e4de1f",
       "scopes": [
         "backend"
       ]
@@ -2967,6 +2967,27 @@
     {
       "path": "server/src/modules/cabinets/cabinets.service.ts",
       "sha256": "686fd5acba44d8a0773ea58f7023e952c6163732d49970c22330b61cf90d7205",
+      "scopes": [
+        "backend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/provider-discovery.service.ts",
+      "sha256": "931bbb79765b46b8e4397d94ae42b34122bed5f017f07c9e34763313f1aed6ee",
+      "scopes": [
+        "backend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/discovery-page-query.ts",
+      "sha256": "d31f23bf57d97bf3a5f9788b6daa44b2b7869f8a1c4f31e66a11f3368bae768a",
+      "scopes": [
+        "backend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/discovery-page-query.integration.test.ts",
+      "sha256": "e8f085c067c8bf9bdd45ad0e20a434837db26a53f2110b5a554bce0682a2a429",
       "scopes": [
         "backend"
       ]
