@@ -4,7 +4,7 @@ import { ENABLED_AUTOCARE_COUNTRY_CODES } from '../../config/enabled-market-coun
 
 export const publicProviderIndexQuerySchema = z.object({
     cursor: z.string().uuid().optional(),
-    limit: z.coerce.number().int().min(1).max(1000).default(1000),
+    limit: z.coerce.number().int().min(1).max(5000).default(1000),
 }).strict()
 
 /** Public SEO inventory reads never record discovery impressions or profile opens. */

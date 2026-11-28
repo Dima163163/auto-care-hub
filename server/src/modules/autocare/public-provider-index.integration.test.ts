@@ -10,7 +10,7 @@ describe('public SEO provider index', () => {
     afterAll(async () => { await app.close() })
 
     it('pages unique published providers without recording impressions', async () => {
-        const counters = () => AppDataSource.query('SELECT coalesce(sum(impressions),0)::text AS total FROM autocare_provider_daily_metrics')
+        const counters = () => AppDataSource.query('SELECT coalesce(sum(impressions),0)::text AS impressions, coalesce(sum("profileOpens"),0)::text AS opens FROM autocare_provider_daily_metrics')
         const before = await counters()
         const ids: string[] = []
         let cursor: string | null = null
@@ -25,16 +25,16 @@ describe('public SEO provider index', () => {
         } while (cursor)
         expect(ids.length).toBeGreaterThan(0)
         expect(ids).toEqual([...new Set(ids)].sort())
+        expect(await counters()).toEqual(before)
         for (const id of ids) {
             const profile = await request(app.server).get(`/v1/providers/${id}`)
             expect(profile.status).toBe(200)
             expect(profile.body.status).toBe('active')
             expect(profile.body.offers.some((offer: { active: boolean }) => offer.active)).toBe(true)
         }
-        expect(await counters()).toEqual(before)
     })
 
-    it.each([{ cursor: 'invalid' }, { limit: 1001 }, { limit: 0 }, { hidden: true }])(
+    it.each([{ cursor: 'invalid' }, { limit: 5001 }, { limit: 0 }, { hidden: true }])(
         'rejects invalid query %j', async (query) => {
             expect((await request(app.server).get('/v1/seo/providers').query(query)).status).toBe(400)
         },

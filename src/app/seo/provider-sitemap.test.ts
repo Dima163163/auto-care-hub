@@ -56,4 +56,17 @@ describe('SEO provider inventory', () => {
         vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: [], nextCursor: null })))
         expect(await getPublicAutoCareProviderIds()).toEqual([])
     })
+
+    it('reads all providers across the 50000 boundary without truncation', async () => {
+        const ids = Array.from({ length: 50_001 }, (_, index) => `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`)
+        const fetch = vi.fn(async (url: URL) => {
+            const cursor = url.searchParams.get('cursor')
+            const start = cursor ? Number.parseInt(cursor.slice(-12), 16) + 1 : 0
+            const items = ids.slice(start, start + 5000)
+            return Response.json({ items, nextCursor: start + items.length < ids.length ? items.at(-1) : null })
+        })
+        vi.stubGlobal('fetch', fetch)
+        expect(await getPublicAutoCareProviderIds()).toEqual(ids)
+        expect(fetch).toHaveBeenCalledTimes(11)
+    })
 })

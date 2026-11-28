@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const providerPageSchema = z.object({
-    items: z.array(z.string().uuid()).max(1000),
+    items: z.array(z.string().uuid()).max(5000),
     nextCursor: z.string().uuid().nullable(),
 }).strict()
 
@@ -30,7 +30,7 @@ export async function getPublicAutoCareProviderIds() {
     do {
         deadline.throwIfAborted()
         const url = new URL('/v1/seo/providers', getApiOrigin())
-        url.searchParams.set('limit', '1000')
+        url.searchParams.set('limit', '5000')
         if (cursor) url.searchParams.set('cursor', cursor)
         const page = await fetchProviderPage(url, deadline)
         if (page.items.some((id, index) => id <= (page.items[index - 1] ?? cursor ?? ''))) {
