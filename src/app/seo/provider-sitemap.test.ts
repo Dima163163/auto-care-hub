@@ -26,4 +26,34 @@ describe('SEO provider inventory', () => {
         expect(getPrerenderProviderIds(`${first}, invalid, ${first}, ${second}`)).toEqual([first, second])
         expect(fetch).not.toHaveBeenCalled()
     })
+
+    it.each([503, 429])('rejects an unavailable first page (%s)', async (status) => {
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status })))
+        await expect(getPublicAutoCareProviderIds()).rejects.toThrow('inventory unavailable')
+    })
+
+    it('rejects a failed later page instead of publishing a partial catalog', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({ items: [first], nextCursor: first }))
+            .mockRejectedValueOnce(new TypeError('Synthetic network failure')))
+        await expect(getPublicAutoCareProviderIds()).rejects.toThrow('Synthetic network failure')
+    })
+
+    it.each([
+        { items: [], nextCursor: first },
+        { items: [first], nextCursor: second },
+        { items: ['invalid'], nextCursor: null },
+    ])('rejects malformed inventory %j', async (page) => {
+        vi.stubGlobal('fetch', vi.fn(async () => Response.json(page)))
+        await expect(getPublicAutoCareProviderIds()).rejects.toThrow()
+    })
+
+    it('rejects a cursor loop', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: [first], nextCursor: first })))
+        await expect(getPublicAutoCareProviderIds()).rejects.toThrow('did not advance')
+    })
+
+    it('accepts a genuinely empty published catalog', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: [], nextCursor: null })))
+        expect(await getPublicAutoCareProviderIds()).toEqual([])
+    })
 })
