@@ -342,7 +342,6 @@ export async function processOutboxBatch(
             event.processedAt = new Date()
             event.lockedAt = null
             event.lastError = null
-            await repository.save(event)
             completed += 1
         } catch (error) {
             const disposition = getOutboxFailureDisposition(event.attempts, OUTBOX_MAX_ATTEMPTS)
@@ -355,9 +354,11 @@ export async function processOutboxBatch(
             event.availableAt = getRetryAt(event.attempts)
             event.lockedAt = null
             event.lastError = normalizeOutboxError(error)
-            await repository.save(event)
             failed += 1
         }
+        // Persistence errors must escape the delivery catch. A rejected write
+        // leaves the stored processing claim and its original payload intact.
+        await repository.save(event)
     }
 
     const abandoned = await repository.count({

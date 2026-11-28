@@ -46,9 +46,9 @@ loop scheduled cycle (60s interval)
     PG --> Worker : processing events
     Worker -> Delivery : bounded payload / template validation
     note right of Delivery
-      Provider invitation email содержит одноразовую ссылку;
-      после успеха или dead letter encryptedToken удаляется.
-      Повтор письма без токена требует новой ссылки.
+      После отправки completed сохраняется без токена.
+      Ошибка записи прерывает цикл; claim остаётся в БД.
+      SMTP-повтор может дублировать письмо.
     end note
     alt dispatched
       Delivery -> PG : notification row (if notification event)

@@ -12,6 +12,12 @@ Email delivery is opt-in through the account-level email preference. Booking ema
 
 Outbox events are claimed with a lease, retried with bounded attempts, and moved to `dead_letter` after the final failed attempt. Errors are length-limited before persistence.
 
+Delivery failures retain the token until the final attempt. A failed database
+write after successful delivery aborts the cycle and leaves the persisted
+processing claim available for stale recovery. SMTP acceptance and PostgreSQL
+commit are separate operations. A recovered event can deliver the same email
+again after an uncertain result.
+
 ## Booking reminders
 
 The maintenance worker queues a booking reminder when the appointment is in
