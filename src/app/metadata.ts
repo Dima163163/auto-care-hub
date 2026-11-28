@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { getAuthRouteCopy, shouldNoIndexRoute } from '../shared/config/route-metadata-policy'
-import { normalizePublicLocale, normalizeServerLocale, REQUEST_LOCALE_HEADER } from '../shared/config/i18n'
+import { normalizePublicLocale, normalizeServerLocale, resolveBrowserLocale, REQUEST_LOCALE_HEADER } from '../shared/config/i18n'
 
 import type { ServerLocale } from '../shared/config/i18n'
 
@@ -187,7 +187,7 @@ export function resolveRequestLocale(requestHeaders: Pick<Headers, 'get'>): Serv
     const savedLanguage = /(?:^|;\s*)autocare-hub-locale=(en|ru)(?:;|$)/i.exec(requestHeaders.get('cookie') ?? '')?.[1]?.toLowerCase()
     const savedLocale = normalizePublicLocale(savedLanguage)
     if (savedLocale) return savedLocale
-    return /(?:^|[,;\s])ru(?:[-,;\s]|$)/i.test(requestHeaders.get('accept-language') ?? '') ? 'ru' : 'en'
+    return resolveBrowserLocale(requestHeaders.get('accept-language'))
 }
 
 export async function getRequestLocale(): Promise<ServerLocale> {

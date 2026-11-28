@@ -101,6 +101,18 @@ export function normalizeServerLocale(value: string | null | undefined): ServerL
     return SERVER_LOCALES.find((candidate) => candidate === locale)
 }
 
+export function resolveBrowserLocale(acceptLanguage: string | null): 'en' | 'ru' {
+    if (!acceptLanguage || acceptLanguage.length > 512) return 'en'
+    const preferences = acceptLanguage.split(',').map((part, index) => {
+        const [tag, ...parameters] = part.split(';')
+        const qualityParameter = parameters.find((parameter) => parameter.trim().startsWith('q='))
+        const quality = qualityParameter ? Number(qualityParameter.trim().slice(2)) : 1
+        return { locale: normalizePublicLocale(tag), quality, index }
+    }).filter(({ locale, quality }) => locale && Number.isFinite(quality) && quality > 0 && quality <= 1)
+        .sort((left, right) => right.quality - left.quality || left.index - right.index)
+    return preferences[0]?.locale ?? 'en'
+}
+
 export function getStoredLocale(): SupportedLocale {
     if (typeof window === 'undefined') {
         return DEFAULT_LOCALE
