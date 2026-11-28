@@ -1,5 +1,10 @@
 # AutoCare Hub — Project Plan
 
+## Публикация накопленной порции, 28 ноября 2026
+
+- [x] Отправить накопленную ветку fix/outbox-delivery-state-2026-11-28 в GitHub и сверить удалённый SHA.
+- [ ] Создать один PR в dev. GitHub App отклонил попытку с 403 Resource not accessible by integration, требуется действие владельца. После создания выполнить проверку CI и защищённое продвижение.
+
 ## Общая приёмка sitemap, 28 ноября 2026
 
 - [x] Пройти 726 frontend tests, 1 738 backend unit tests, 172 integration tests / один CI-only skip, real-mode Next build и 197-file fixture scan.
