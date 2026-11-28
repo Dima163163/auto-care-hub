@@ -82,6 +82,14 @@ branch-protection toggle.
 ## Local workflow
 
 1. Work on a short-lived feature branch from `dev`.
+   If the current `origin/main` is not an ancestor of the candidate, merge it
+   normally into that isolated branch and inspect the resulting diff. When
+   main only adds prior release merge commits, confirm the application tree
+   is unchanged before adding handoff notes. Merge this synchronization PR
+   into `dev` with **Create a merge commit**: squash/rebase would discard the
+   parent ancestry and can leave the promotion PR `behind` again. Run the
+   complete exact-candidate checks after synchronization; do not weaken the
+   up-to-date requirement or force-push either branch.
 2. Run lint, frontend tests/build and the relevant backend checks.
 3. Push the feature branch and open a pull request into `dev`.
 4. Review the complete diff before merging into `dev`.

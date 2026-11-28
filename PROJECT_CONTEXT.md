@@ -1,5 +1,29 @@
 # AutoCare Hub Project Context
 
+## Проверка PR №61/62 и main ancestry, 28 ноября 2026
+
+PR №61 прошёл Quality PR-61 на c867c78 и объединён владельцем в dev как
+295f446. Это squash (один родитель e7de335), но дерево 2c6fe955 точно
+совпадает с кандидатом. Backend обоих новых запусков прошёл. PR №62:
+1 738 unit tests, 179 integration tests, общий профиль 498 файлов / 1 917
+tests PASS, включая шесть новых outbox recovery scenarios. Полные
+Quality PR-push и Quality PR-62 / Application CI завершились success.
+Browser PR №62: 214 PASS / 8 предусмотренных project skips; PWA 12 PASS.
+Skips ограничивают две матрицы desktop Chromium, где сценарии выполняются.
+Promotion успешно включил auto-merge, PR №62 остался open/blocked без
+review; main остаётся accc099. Не отправлять review до включения sync в dev
+и проверки нового точного SHA.
+
+GitHub PR №62 mergeable_state=behind. Main accc099 не является предком dev;
+compare main...dev: ahead 2 / behind 6, общий предок 0d2228d. В отдельной
+ветке fix/dev-main-ancestry-2026-11-28 обычный merge 43b7a3c добавляет main
+в историю без изменения дерева (тот же 2c6fe955). Никаких force-push,
+сброса или ослабления защиты нет. Этот PR в dev требуется объединять
+**Create a merge commit**, иначе squash/rebase снова потеряют main ancestry.
+После нового dev SHA нужны его собственные проверки; main пока не выпускать.
+Runtime и архитектурные связи не менялись, PlantUML/SVG не менялись.
+Следующие датированные записи сохраняют историю предыдущих шагов.
+
 ## Текущий порядок выпуска, 28 ноября 2026
 
 PR №60 прошёл полный Quality/Application CI на e916c15 и объединён владельцем
