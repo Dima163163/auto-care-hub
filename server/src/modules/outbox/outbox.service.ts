@@ -40,6 +40,12 @@ export { MAX_OUTBOX_ERROR_LENGTH as OUTBOX_MAX_ERROR_LENGTH } from './outbox-err
 const BATCH_SIZE = getOutboxBatchSize()
 const STALE_LOCK_MS = 10 * 60_000
 
+class ExpiredOutboxEmailError extends Error {
+    constructor() {
+        super('Email link expired before delivery. Request a new link.')
+    }
+}
+
 export function normalizeOutboxError(error: unknown) {
     const message = serializeError(error).message ?? 'Unknown outbox error'
     return normalizeOutboxErrorMessage(message)
@@ -296,6 +302,10 @@ async function dispatchOutboxEvent(event: OutboxEventEntity, mailer?: Mailer) {
             return
         }
 
+        if (new Date(payload.expiresAt).getTime() <= Date.now()) {
+            throw new ExpiredOutboxEmailError()
+        }
+
         const input = {
             email: payload.email,
             expiresAt: new Date(payload.expiresAt),
@@ -342,10 +352,11 @@ export async function processOutboxBatch(
             event.processedAt = new Date()
             event.lockedAt = null
             event.lastError = null
-            await repository.save(event)
             completed += 1
         } catch (error) {
-            const disposition = getOutboxFailureDisposition(event.attempts, OUTBOX_MAX_ATTEMPTS)
+            const disposition = error instanceof ExpiredOutboxEmailError
+                ? 'dead_letter'
+                : getOutboxFailureDisposition(event.attempts, OUTBOX_MAX_ATTEMPTS)
             event.status = disposition === 'dead_letter'
                 ? OutboxEventStatus.DeadLetter
                 : OutboxEventStatus.Failed
@@ -355,9 +366,11 @@ export async function processOutboxBatch(
             event.availableAt = getRetryAt(event.attempts)
             event.lockedAt = null
             event.lastError = normalizeOutboxError(error)
-            await repository.save(event)
             failed += 1
         }
+        // Persistence errors must escape the delivery catch. A rejected write
+        // leaves the stored processing claim and its original payload intact.
+        await repository.save(event)
     }
 
     const abandoned = await repository.count({

@@ -378,6 +378,7 @@
     "get:/v1/providers/:providerId/reviews",
     "get:/v1/providers/:providerId/trust",
     "get:/v1/reviews/featured",
+    "get:/v1/seo/providers",
     "get:/v1/service-definitions",
     "get:/v1/service-requests/:requestId",
     "get:/v1/service-requests/:requestId/attachments/:attachmentId",

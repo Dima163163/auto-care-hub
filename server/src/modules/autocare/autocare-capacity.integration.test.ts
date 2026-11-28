@@ -40,6 +40,7 @@ import {
 } from './autocare-request.service.js'
 import { expireAutoCareServiceQuotes } from './quote-expiry.service.js'
 import { notifyAutoCareParticipant } from './request-effects.service.js'
+import { getAutoCareAvailability } from './request-availability.service.js'
 
 describe('AutoCare appointment capacity integration', () => {
     const suffix = `${Date.now()}`
@@ -205,6 +206,57 @@ describe('AutoCare appointment capacity integration', () => {
         if (country && countryCreated) await AppDataSource.getRepository(AutomotiveMarketCountryEntity).delete({ id: country.id })
         if (owner) await AppDataSource.getRepository(UserEntity).delete({ id: owner.id })
         if (client) await AppDataSource.getRepository(UserEntity).delete({ id: client.id })
+    })
+
+    it('keeps a persisted blackout closed for availability, creation, confirmation and rescheduling', async () => {
+        const preferredAt = new Date(Date.now() + 40 * 24 * 60 * 60 * 1_000)
+        preferredAt.setUTCHours(10, 0, 0, 0)
+        const day = preferredAt.toISOString().slice(0, 10)
+        const locations = AppDataSource.getRepository(AutomotiveServiceLocationEntity)
+        const requests = AppDataSource.getRepository(ServiceRequestEntity)
+        let requestId: string | undefined
+        try {
+            await locations.update(location.id, { blackoutDates: [day] })
+            expect((await locations.findOneByOrFail({ id: location.id })).blackoutDates).toEqual([day])
+            expect((await getAutoCareAvailability(provider.id, location.id, offering.id, day)).slots).toEqual([])
+            await expect(createAutoCareServiceRequest(client, {
+                providerId: provider.id, locationId: location.id, offeringId: offering.id,
+                preferredAt: preferredAt.toISOString(),
+                contactSnapshot: { name: 'Capacity Client', phone: '+10000000000' },
+                note: null,
+            })).rejects.toMatchObject({ statusCode: 409 })
+            const request = await requests.save(requests.create({
+                clientId: client.id, providerId: provider.id, locationId: location.id,
+                definitionId: definition.id, offeringId: offering.id, preferredAt,
+                contactSnapshot: {}, status: ServiceRequestStatus.AwaitingReply,
+                clientConfirmedAt: new Date(),
+            }))
+            requestId = request.id
+            await expect(confirmOwnerAutoCareServiceRequest(owner, request.id)).rejects.toMatchObject({ statusCode: 409 })
+            const original = new Date(preferredAt.getTime() - 24 * 60 * 60 * 1_000)
+            await requests.update(request.id, {
+                status: ServiceRequestStatus.Accepted, preferredAt: original, providerConfirmedAt: new Date(),
+            })
+            await expect(requestAutoCareServiceReschedule(owner, request.id, {
+                proposedAt: preferredAt.toISOString(), reason: 'Move visit',
+            })).rejects.toMatchObject({ statusCode: 409 })
+            expect((await requests.findOneByOrFail({ id: request.id })).preferredAt).toEqual(original)
+            expect(await AppDataSource.getRepository(AutoCareRescheduleRequestEntity).countBy({ requestId: request.id })).toBe(0)
+            await locations.update(location.id, { blackoutDates: [] })
+            const proposal = await requestAutoCareServiceReschedule(owner, request.id, {
+                proposedAt: preferredAt.toISOString(),
+            })
+            await locations.update(location.id, { blackoutDates: [day] })
+            await expect(decideAutoCareServiceReschedule(client, request.id, proposal.id, 'accept'))
+                .rejects.toMatchObject({ statusCode: 409 })
+            expect((await requests.findOneByOrFail({ id: request.id })).preferredAt).toEqual(original)
+        } finally {
+            await locations.update(location.id, { blackoutDates: [] })
+            if (requestId) {
+                await AppDataSource.getRepository(AutoCareRescheduleRequestEntity).delete({ requestId })
+                await requests.delete(requestId)
+            }
+        }
     })
 
     it('allows only one concurrent confirmation when a branch capacity is one', async () => {

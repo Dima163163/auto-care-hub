@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { getPublicProviderIndex, publicProviderIndexQuerySchema } from './public-provider-index.service.js'
 
 import { env } from '../../config/env.js'
 import { requireAuth, requireVerifiedEmail } from '../auth/require-auth.js'
@@ -141,6 +142,10 @@ export async function autoCareRoutes(app: FastifyInstance) {
         if (params.kind !== 'cover' && params.kind !== 'gallery') return reply.code(404).send()
         const image = await readAutoCareProviderMedia(params.kind, params.fileName)
         return reply.header('cache-control', 'public, max-age=31536000, immutable').type('image/webp').send(image)
+    })
+    app.get('/v1/seo/providers', { preHandler: autoCareDiscoveryRateLimit }, async (request, reply) => {
+        const response = await getPublicProviderIndex(validateQuery(publicProviderIndexQuerySchema, request.query))
+        return reply.header('cache-control', 'public, max-age=300').send(response)
     })
     app.get('/v1/discovery/providers', { preHandler: autoCareDiscoveryRateLimit }, async (request, reply) => {
         const response = await getAutoCareDiscovery(validateQuery(autoCareDiscoveryQuerySchema, request.query))

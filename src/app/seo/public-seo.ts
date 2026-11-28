@@ -45,19 +45,39 @@ export function createRobotsTxt(siteUrl: string, { disallowAll = false } = {}) {
     return `${lines.join('\n')}\n`
 }
 
-export function createSitemapXml(siteUrl: string, paths: readonly string[], providerIds: readonly string[]) {
-    const urls = new Set([
+export const MAX_SITEMAP_URLS = 50_000
+const MAX_SITEMAP_BYTES = 52_428_800
+
+export function getSitemapUrls(siteUrl: string, paths: readonly string[], providerIds: readonly string[]) {
+    return [...new Set([
         ...paths.map((pathname) => new URL(pathname, siteUrl).toString()),
         ...providerIds.map((providerId) => new URL(`/services/${encodeURIComponent(providerId)}`, siteUrl).toString()),
-    ])
-    const urlEntries = [...urls].map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`)
-    return [
+    ])]
+}
+
+function createSitemapDocument(kind: 'urlset' | 'sitemapindex', entries: string[]) {
+    if (entries.length > MAX_SITEMAP_URLS) throw new Error('Sitemap URL limit exceeded')
+    const xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...urlEntries,
-        '</urlset>',
+        `<${kind} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+        ...entries,
+        `</${kind}>`,
         '',
     ].join('\n')
+    if (new TextEncoder().encode(xml).byteLength > MAX_SITEMAP_BYTES) throw new Error('Sitemap byte limit exceeded')
+    return xml
+}
+
+export function createSitemapUrlset(urls: readonly string[]) {
+    return createSitemapDocument('urlset', urls.map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`))
+}
+
+export function createSitemapIndex(urls: readonly string[]) {
+    return createSitemapDocument('sitemapindex', urls.map((url) => `  <sitemap><loc>${escapeXml(url)}</loc></sitemap>`))
+}
+
+export function createSitemapXml(siteUrl: string, paths: readonly string[], providerIds: readonly string[]) {
+    return createSitemapUrlset(getSitemapUrls(siteUrl, paths, providerIds))
 }
 
 function escapeXml(value: string) {
