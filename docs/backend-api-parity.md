@@ -1,5 +1,11 @@
 # Backend/API parity
 
+28 ноября 2026. GET /v1/seo/providers — серверный SEO-список опубликованных
+provider ID без аналитических событий. Query принимает cursor UUID и limit 1–1000.
+Ответ содержит items (UUID[]) и nextCursor (UUID или null).
+Используется серверным Next sitemap. Snapshot содержит 274 backend routes,
+244 mock routes и два WebSocket-маршрута.
+
 Updated: 2026-08-21
 
 ## Decision

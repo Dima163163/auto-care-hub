@@ -1,5 +1,9 @@
 # AutoCare Hub — Project Plan
 
+## Sitemap без показов, 28 ноября 2026
+
+- [x] Добавить GET /v1/seo/providers с UUID-курсором, ограничением страницы и публичной видимостью provider/market/country/offer. Генератор sitemap читает этот список. Сборка использует только явно настроенные UUID prerender seeds. Два frontend-теста и сборка API прошли, snapshot/parity обновлены.
+
 ## Общая проверка порции, 28 ноября 2026
 
 - [x] Проверить четыре исправления общей сборкой и тестами. Frontend — 708 PASS, backend unit — 1 738 PASS, integration — 167 PASS / один CI-only skip. ESLint, TypeScript, Next build, production fixture scanner — 193 файла, пять реальных loopback HTTP-проверок языка прошли.
