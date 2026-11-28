@@ -1,5 +1,61 @@
 # Повторный аудит выпущенной версии AutoCare Hub, 27 ноября 2026
 
+## SMTP TLS policy, 28 ноября 2026
+
+Замечание №12: при стандартном SMTP_SECURE=false Nodemailer допускал AUTH
+и передачу письма без STARTTLS, если сервер не объявлял TLS. Это риск утечки
+учётных данных и содержимого при таком сервере либо downgrade на пути;
+фактическая утечка production данных не проверялась и не заявляется.
+Настоящий loopback test до исправления зафиксировал 1 AUTH вместо 0.
+Транспорт теперь требует implicit TLS или STARTTLS до AUTH. Обычная mailer
+factory не включает plaintext. Явный opt-in прямого test harness допускается
+только для literal loopback IP 127.0.0.1/::1, hostname/remote/private IP
+отклоняются. Certificate verification не ослаблялась. Новая реальная
+regression PASS: ETLS до AUTH. Полный итоговый quality:backend и API build
+PASS, 1 745 unit tests PASS. Полный integration: 35 файлов, 186 PASS / один
+предусмотренный CI-only skip; восемь настоящих SMTP scenarios PASS.
+ESLint, 412 source anchors и XML SVG PASS. SVG просмотрен после растеризации;
+нового PlantUML render/проверки парсером не было из-за отсутствия локального
+инструмента. В текущем реестре все 12 замечаний исправлены локально: десять
+опубликованы в dev/main, эти два SMTP исправления требуют одного PR dev и
+собственного exact-head CI. Production provider/TLS/SPF/DKIM/DMARC не проверены.
+
+## Выпуск и дополнительный SMTP-контур, 28 ноября 2026
+
+PR №62 объединён владельцем после полного exact-SHA CI и независимого review.
+Main 37cac4f и dev 295f446 имеют одинаковое дерево 2c6fe955. Отдельный PR
+ancestry этому выпуску не нужен: прежний вывод о безусловном blocker behind
+был ошибочным. Ветку fix/dev-main-ancestry-2026-11-28 не объединять.
+
+Дополнительно выявлено замечание №11: SmtpMailer не задавал network timeouts.
+Установленный Nodemailer 10.2.1 по умолчанию допускает connection 120 секунд,
+greeting 30 секунд и idle 600 секунд. Бюджет отчёта background cycle 60 секунд
+не отменяет operation; активная отправка продолжает удерживать цикл.
+Два настоящих loopback SMTP сценария до исправления превысили контрольный
+бюджет; пять delivery/retry scenarios прошли. После установки connection/
+greeting/DNS limits 10 секунд и idle 30 секунд все семь сценариев прошли.
+Для тестов не использовались fake send, внешние адресаты или real credentials:
+Nodemailer соединяется с собственным TCP SMTP fixture на 127.0.0.1,
+а воркер сохраняет результат в одноразовую PostgreSQL.
+
+Подтверждены SMTP-передача четырёх живых токеновых шаблонов, отсутствие
+передачи истёкших ссылок, очистка токена после completed/dead_letter,
+сохранность токена при recipient rejection, доставка после retry и выход
+из greeting/DATA stall. Source и settings сверены с установленным SDK,
+а не только с master документацией: AbortSignal отмена sendMail в 10.2.1
+отсутствует. I/O limits не являются общим deadline SMTP conversation;
+медленный peer с продолжающимся трафиком может продлевать operation.
+При неопределённом результате повтор может дублировать письмо.
+
+Полный quality:backend с 1 738 unit-тестами и сборкой API прошёл.
+Полный integration profile: 35 файлов, 185 PASS / один предусмотренный
+CI-only skip; семь настоящих SMTP scenarios PASS. Исходник PlantUML
+сверён с кодом вручную, SVG обновлён текстом без смены геометрии и просмотрен
+после растеризации. Синтаксическая проверка/повторный PlantUML render не
+выполнялись: локальный инструмент отсутствует. Source map: 411 anchors PASS.
+Реальные SMTP provider/TLS, sender domain и SPF/DKIM/DMARC остаются внешними
+условиями V2-OPS-04; эта локальная порция не закрывает pilot NO-GO.
+
 ## Актуальный итог, 28 ноября 2026
 
 Все десять замечаний исправлены в dev. PR №60 полностью прошёл Quality и
@@ -69,6 +125,8 @@ GitHub и локальный Git после fetch показали одинак�
 | 8 | Средний для ES/RO | Прямая ссылка задаёт язык интерфейса через `getInitialLocale()`, а API-запрос получает заголовок из `getStoredLocale()`, который принимает сохранённые EN/RU. При английском языке браузера вызовы настоящих функций для ES/RO дали пары `es/en` и `ro/en`. Серверная локализация ответа может отличаться от языка страницы. [Выбор языка](../../src/shared/config/i18n.ts#L104), [заголовок запроса](../../src/shared/api/baseApi.ts#L224) и [локализация ошибки](../../server/src/shared/errors/error-handler.ts#L94). | На прямых ES/RO ссылках проверить фактический HTTP-заголовок и ответ API. Сохранить выбранный язык при переходе по приложению в рамках предусмотренного продуктом сценария. |
 | 9 | Низкий | В действующем ручном чек-листе предлагается открыть `/autocare-request`. Форма зарегистрирована по `/services/:id/request`. Буквальное следование инструкции пропускает форму. [Чек-лист](../operations/MVP_MANUAL_ACCEPTANCE_CHECKLIST.md#L37), [путь](../../src/shared/constants/routes.ts#L24) и [регистрация](../../src/app/routes/route-groups.tsx#L121). | Открыть форму из карточки тестового сервиса и записать проверенные адрес, роль и состояния. |
 | 10 | Средний, найден 28 ноября | PostgreSQL-драйвер возвращает массив date[] как Date[]. Проверка blackoutDates.includes(localVisit.date) сравнивает элементы со строкой YYYY-MM-DD и может пропустить закрытую дату при проверке визита. На одноразовой БД календарная дата 2026-11-29 прочитана объектом Date с ISO-значением 2026-11-28T20:00:00.000Z в часовом поясе процесса Europe/Samara. Проверка includes('2026-11-29') дала false. Новый SQL-поиск сравнивает date внутри БД. [Проверка визита](../../server/src/modules/autocare/request-availability.service.ts#L45). | Нормализовать чтение календарных дат с сохранением локальной календарной даты. Проверить создание, подтверждение и перенос визита на закрытую дату. |
+| 11 | Средний, найден 28 ноября | SMTP transport не задаёт сетевые таймауты; idle default SDK 600 секунд удерживает операцию после 60-секундного отчётного бюджета maintenance. [Транспорт](../../server/src/shared/mail/smtp-mailer.ts) и [регрессии реального SMTP](../../server/src/modules/outbox/outbox-smtp.integration.test.ts). | Установить connection/greeting/DNS limits 10 секунд и idle 30 секунд. Проверить настоящую SMTP delivery/retry, отсутствие просроченных ссылок и освобождение greeting/DATA stall с сохранением retry token. Production SMTP остаётся отдельной приёмкой. |
+| 12 | Высокий, найден 28 ноября | Default SMTP_SECURE=false допускает SMTP AUTH и письмо без STARTTLS. Настоящий сервер без TLS получил AUTH до исправления. [Транспорт](../../server/src/shared/mail/smtp-mailer.ts) и [проверка отказа](../../server/src/modules/outbox/outbox-smtp.integration.test.ts). | Требовать implicit TLS/STARTTLS до AUTH, не ослаблять проверку сертификатов. Plaintext допускается только явной политикой прямого test harness на literal loopback IP; обычная factory исключение не включает. |
 
 ## Покрытие и оставшиеся условия пилота
 
