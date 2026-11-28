@@ -133,8 +133,9 @@ describe('database discovery pagination', () => {
                 SET timezone=$2, hours=$3, "weeklySchedule"=$4::jsonb, "blackoutDates"=$5::date[] WHERE id=$1`,
             [locationId, scenario.timezone, scenario.hours, JSON.stringify(scenario.weeklySchedule), scenario.blackoutDates])
             const location = await AppDataSource.getRepository(AutomotiveServiceLocationEntity).findOneByOrFail({ id: locationId })
+            expect(location.blackoutDates).toEqual(scenario.blackoutDates)
             const now = new Date(scenario.now)
-            const expected = getDiscoverySlot({ ...location, blackoutDates: scenario.blackoutDates }, market, now).availableToday
+            const expected = getDiscoverySlot(location, market, now).availableToday
             const result = await page({ minPrice: 8, availableToday: true }, null, now)
             expect(Number(result.totalCount), JSON.stringify(scenario)).toBe(expected ? 1 : 0)
         }

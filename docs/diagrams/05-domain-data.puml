@@ -44,7 +44,7 @@ entity "ProviderMembership" as Membership {
 entity "ServiceLocation" as Location {
   * id : uuid
   providerId / marketId
-  timezone / schedule / capacity
+  schedule / capacity / ISO days
 }
 entity "ServiceDefinition" as Definition {
   * id : uuid

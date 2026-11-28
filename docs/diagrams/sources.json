@@ -106,7 +106,7 @@
     },
     {
       "path": "server/src/entities/automotive/automotive.entity.ts",
-      "sha256": "6e22f438d3543c7030ee1c8086d8c4b3715ef02d87fd3a9eaf422bb668ae3900",
+      "sha256": "baf18d10f91c70d6305ec9a4064c54617c2a28a426311aa840800588049ed027",
       "scopes": [
         "data"
       ]
@@ -2987,9 +2987,30 @@
     },
     {
       "path": "server/src/modules/autocare/discovery-page-query.integration.test.ts",
-      "sha256": "e8f085c067c8bf9bdd45ad0e20a434837db26a53f2110b5a554bce0682a2a429",
+      "sha256": "9dfddb654ece8f257bb294a86becac54978802092c1ec672b8709204c7d3c768",
       "scopes": [
         "backend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/autocare-capacity.integration.test.ts",
+      "sha256": "81e9d07ad8efba5cde81f51d72aafeaecbbeb74784531b33be4101fd43d383c0",
+      "scopes": [
+        "data"
+      ]
+    },
+    {
+      "path": "server/src/shared/date-time/calendar-date-array.ts",
+      "sha256": "e285e3bf1348bc873faf3d4f055bad7d890f324246fecb7f8496d1fa1971a2bc",
+      "scopes": [
+        "data"
+      ]
+    },
+    {
+      "path": "server/src/shared/date-time/calendar-date-array.test.ts",
+      "sha256": "f7982a4f7b188a71f40867912d91b15b0f7b6cc88f4bbe1d0e9e0dd25ee741e4",
+      "scopes": [
+        "data"
       ]
     }
   ],
