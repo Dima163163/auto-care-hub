@@ -607,7 +607,7 @@
     },
     {
       "path": "src/shared/api/baseApi.ts",
-      "sha256": "d04be21b716c25642d79357e18549c5b253131d5ff1cc24a845149e4886d6adc",
+      "sha256": "e41762128f536a5b258348cf9b0158b08813c54a4432166e2e96b51ad4961c28",
       "scopes": [
         "frontend",
         "auth"
@@ -840,7 +840,7 @@
     },
     {
       "path": "src/app/metadata.ts",
-      "sha256": "e90cc5c450d19487c22bac120b90d400c5c5c78dafc564a8aea3a43c81031116",
+      "sha256": "16accbd51dc52dd62b614e3d8ebcb3bb7c8e9ffa540386b64c4ed18fbf9d3316",
       "scopes": [
         "frontend"
       ]
@@ -2923,7 +2923,7 @@
     },
     {
       "path": "src/shared/config/i18n.ts",
-      "sha256": "4d064e196a441d544a4a0e21ea97fc2840b32a84255fe6c4f13e204ce347ed19",
+      "sha256": "baff340ced44ec5ad1a9e6c3d76ba57c8cbac4afd892e9941b2cf7075d7972cd",
       "scopes": [
         "frontend"
       ]
@@ -3011,6 +3011,20 @@
       "sha256": "f7982a4f7b188a71f40867912d91b15b0f7b6cc88f4bbe1d0e9e0dd25ee741e4",
       "scopes": [
         "data"
+      ]
+    },
+    {
+      "path": "src/app/metadata.test.ts",
+      "sha256": "0ced63a8a3cc027f83713ad65a86b652fb7b158004771b8c8c9de8e2652506fb",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/shared/api/api-request-locale.test.ts",
+      "sha256": "495af5638cc6d88408d589badce29f8b4b48bfdb20523cbdc0f4f3fec010be35",
+      "scopes": [
+        "frontend"
       ]
     }
   ],

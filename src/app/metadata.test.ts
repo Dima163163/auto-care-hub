@@ -41,6 +41,12 @@ describe('route metadata SEO boundaries', () => {
             robots: { index: false },
         })
     })
+    it.each(['es', 'ro'])('restores the saved %s locale without a URL parameter', (locale) => {
+        expect(resolveRequestLocale(new Headers({
+            cookie: `autocare-hub-locale=${locale}`, 'accept-language': 'en-US',
+        }))).toBe(locale)
+    })
+
     it('indexes the canonical service discovery landing page', () => {
         expect(getRouteMetadata('/services').robots).toMatchObject({ index: true, follow: true })
     })

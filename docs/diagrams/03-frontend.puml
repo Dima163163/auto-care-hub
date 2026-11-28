@@ -89,9 +89,9 @@ note right of Client
   При отказе localStorage язык и тема используют настройки браузера.
 end note
 note right of Seo
-  SEO and provider metadata survive hydration.
+  URL / cookie / weighted browser locale sets SSR.
   Auth SSR and navigation share copy / noindex.
-  Direct lang=en/ru/es/ro sets SSR locale via proxy.
+  URL / saved en/ru/es/ro locale sets API headers.
 end note
 note right of Shared
   Admin CSV transport keeps 403 JSON error codes intact

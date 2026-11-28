@@ -124,7 +124,9 @@ export function getStoredLocale(): SupportedLocale {
         undefined,
     )
 
-    if (savedLocale && isVisibleLocale(savedLocale)) return savedLocale
+    // Preserve a pilot locale selected through a direct link across navigation.
+    const savedPilotLocale = normalizeServerLocale(savedLocale)
+    if (savedPilotLocale) return savedPilotLocale
 
     const browserLocale = normalizeLocale(window.navigator.language)
 
