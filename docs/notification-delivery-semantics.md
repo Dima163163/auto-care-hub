@@ -10,6 +10,21 @@ Email delivery is opt-in through the account-level email preference. Booking ema
 
 ## Failure handling
 
+The default transport must use implicit TLS (`SMTP_SECURE=true`) or require
+STARTTLS before authenticating or sending a message (`SMTP_SECURE=false`).
+A server without STARTTLS must fail before SMTP AUTH. The ordinary mailer
+factory never enables plaintext. A direct test-harness opt-in is limited to
+the literal loopback IPs `127.0.0.1` and `::1`; hostnames and remote/private
+network IPs cannot use that exception. Certificate verification remains enabled.
+
+The [SMTP integration regression](../server/src/modules/outbox/outbox-smtp.integration.test.ts)
+uses the real Nodemailer transport over loopback TCP and disposable PostgreSQL.
+It verifies refusal before AUTH when STARTTLS is absent, all four live/expired
+token templates, recipient-rejection retry and greeting/DATA stalls. The
+separate [policy tests](../server/src/shared/mail/smtp-mailer.test.ts) deny the
+plaintext opt-in for remote IPs and hostnames. Production provider/TLS and
+sender-domain authentication remain external acceptance.
+
 SMTP connection establishment (including DNS) and greeting wait have explicit
 10-second limits; socket inactivity is limited to 30 seconds. The previous
 SDK defaults allowed 2-minute connection establishment and 10-minute idle

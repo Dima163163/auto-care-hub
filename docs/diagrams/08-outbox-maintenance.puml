@@ -72,7 +72,7 @@ loop scheduled cycle (60s interval)
   end
 end
 note over Worker, Delivery
-  Claim/lease дают повторную обработку при сбое.
+  SMTP TLS/STARTTLS; plain — loopback IP opt-in.
   SMTP connect/greeting <=10s; idle <=30s.
   I/O-лимиты не задают общий deadline.
   Production delivery/dedup требуют внешней приёмки.

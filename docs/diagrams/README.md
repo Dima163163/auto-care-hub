@@ -1,5 +1,13 @@
 # Карта проекта AutoCare Hub
 
+**SMTP TLS, 28 ноября 2026.** Outbox-схема отражает обязательный
+TLS/STARTTLS перед AUTH и прямой plaintext opt-in только на literal loopback
+IP. Обычная factory исключение не включает. Источник политики и unit guard
+добавлены к security/outbox anchors; все 412 привязок прошли. Новый source
+test также проверяет отказ настоящего SMTP без STARTTLS до AUTH. SVG XML
+и просмотр растеризованного изображения PASS; новый PlantUML render не
+выполнен из-за отсутствия локального инструмента.
+
 **SMTP, 28 ноября 2026.** Outbox-схема отражает connection/greeting limit
 10 секунд и idle limit 30 секунд. Это I/O limits, не общий deadline SMTP
 conversation. Добавлены anchors транспорта, настоящего loopback SMTP test

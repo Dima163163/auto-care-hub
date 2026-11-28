@@ -1,5 +1,16 @@
 # Current finding disposition — 2026-10-04
 
+**SMTP TLS, 28 ноября 2026.** Замечание №12 исправлено локально обязательным
+implicit TLS/STARTTLS до AUTH. Реальный test до исправления: 1 AUTH на сервере
+без TLS; после: ETLS и ноль AUTH. Plaintext exception доступно только прямому
+test harness на literal loopback IP, обычная factory его не включает.
+Итоговый quality:backend и API build PASS, 1 745 unit tests PASS. Полный
+integration: 35 файлов, 186 PASS / один CI-only skip; восемь настоящих SMTP
+scenarios PASS. ESLint и 412 anchors PASS. Все 12 текущих замечаний исправлены
+локально: десять опубликованы, два SMTP исправления ждут PR dev и своего CI.
+Production
+SMTP/TLS/provider и независимая security приёмка остаются внешними gates.
+
 **Выпуск и SMTP follow-up, 28 ноября 2026.** PR №62 объединён после полного
 CI/review; деревья main 37cac4f и dev 295f446 равны. Прежняя ancestry-ветка
 не нужна, не объединять её. Новое замечание №11 закрыто локально заданием

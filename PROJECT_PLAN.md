@@ -1,5 +1,13 @@
 # AutoCare Hub — Project Plan
 
+## SMTP без downgrade в plaintext, 28 ноября 2026
+
+- [x] Воспроизвести замечание №12 на настоящем SMTP без STARTTLS: прежний default transport выполнил AUTH (1 попытка вместо ожидаемых 0).
+- [x] Требовать implicit TLS или STARTTLS до AUTH по умолчанию. Обычная factory не допускает plaintext. Прямое тестовое исключение разрешено только для literal IP 127.0.0.1/::1; hostname, remote и private-network IP отклоняются. Проверка сертификатов не ослаблялась.
+- [x] Повторить реальную negative TLS regression: сервер без STARTTLS отклонён с ETLS, AUTH не отправлен.
+- [x] Завершить семь unit policy scenarios и общий backend quality: 1 745 unit tests и сборка API PASS. Итоговый integration: 35 файлов, 186 PASS / один CI-only skip, включая восемь настоящих SMTP scenarios. ESLint и 412 source anchors PASS; SVG XML и просмотр после растеризации PASS без нового PlantUML render.
+- [ ] Опубликовать оба исправления одной веткой/PR в dev, отдельными коммитами; после exact-candidate CI и включения в dev провести защищённый выпуск main. Все 12 замечаний текущего реестра исправлены локально, десять из них уже опубликованы через PR №60–62. Внешняя приёмка остаётся открытой.
+
 ## Дополнительный SMTP-контур, 28 ноября 2026
 
 - [x] Подтвердить выпуск PR №62: main 37cac4f и dev 295f446 имеют одинаковое дерево 2c6fe955. Полные push/PR Quality и Application CI прошли, независимое review отправлено владельцем. Подготовленная ранее ветка ancestry не нужна этому выпуску; не объединять её.

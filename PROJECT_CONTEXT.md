@@ -1,5 +1,23 @@
 # AutoCare Hub Project Context
 
+## SMTP TLS policy, 28 ноября 2026
+
+В той же локальной порции выявлено замечание №12: default SMTP_SECURE=false
+позволял AUTH и передачу письма серверу без STARTTLS. Настоящий loopback test
+до исправления зафиксировал 1 AUTH вместо 0. Транспорт теперь требует implicit
+TLS либо STARTTLS до AUTH. Обычная factory никогда не включает plaintext.
+Только прямой test-harness policy opt-in допускает literal 127.0.0.1/::1;
+hostname/remote/private IP отклоняются. Certificate verification не менялась.
+Настоящая TLS regression после исправления PASS: ETLS и ноль AUTH.
+Итоговый quality:backend и API build PASS; 1 745 unit tests PASS. Полный
+integration: 35 файлов, 186 PASS / один предусмотренный CI-only skip, включая
+восемь настоящих SMTP scenarios. ESLint и 412 anchors PASS, SVG XML и просмотр
+после растеризации PASS; нового PlantUML render не было. Все 12 замечаний
+текущего реестра закрыты локально: десять опубликованы в dev/main, два SMTP
+исправления требуют одного PR этой ветки в dev и собственного exact-head CI.
+Production domain/provider TLS/SPF/DKIM/DMARC и остальные внешние gates открыты.
+Первое исправление сетевых ожиданий уже локально закоммичено как 0a0d04f.
+
 ## Текущий выпуск и SMTP follow-up, 28 ноября 2026
 
 PR №62 объединён после полного Quality PR-push/PR-62 и review Dima163163

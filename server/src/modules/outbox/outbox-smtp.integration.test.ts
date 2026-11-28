@@ -9,7 +9,10 @@ import { encryptOutboxSecret } from './outbox-secret.js'
 import { enqueueOutboxEvent, processOutboxBatch } from './outbox.service.js'
 
 function createSmtpMailer(port: number) {
-    return new SmtpMailer({ host: '127.0.0.1', port, secure: false, user: 'synthetic-user', password: 'synthetic-password', from: 'sender@example.test' })
+    return new SmtpMailer(
+        { host: '127.0.0.1', port, secure: false, user: 'synthetic-user', password: 'synthetic-password', from: 'sender@example.test' },
+        { allowInsecureLoopback: true },
+    )
 }
 
 async function queueEmail(template: string, expired = false) {
@@ -43,6 +46,20 @@ async function withinSafetyBudget<T>(operation: Promise<T>, timeoutMs: number) {
 }
 
 describe('outbox delivery over real loopback SMTP', () => {
+    it('rejects an SMTP server without STARTTLS before authenticating', async () => {
+        const smtp = await startSmtpFixture()
+        const mailer = new SmtpMailer({ host: '127.0.0.1', port: smtp.port, secure: false, user: 'synthetic-user', password: 'synthetic-password', from: 'sender@example.test' })
+        let verifyError: unknown
+        try {
+            try { await mailer.verify() } catch (error) { verifyError = error }
+            expect(smtp.authenticationAttempts).toBe(0)
+            expect(verifyError).toMatchObject({ code: 'ETLS' })
+            expect(smtp.messages).toHaveLength(0)
+        } finally {
+            await smtp.close()
+        }
+    })
+
     it.each(['password_reset', 'password_setup', 'email_verification', 'provider_invitation'])(
         'delivers a live %s link and never transmits an expired link',
         async template => {

@@ -1,5 +1,10 @@
 # Индекс документации AutoCare Hub
 
+**SMTP TLS, 28 ноября 2026.** Дополнительно закрыта локальная возможность
+AUTH без STARTTLS в default SMTP policy. [Замечание №12 и проверка](audits/PROJECT_RECHECK_2026-11-27.md)
+и [контракт шифрования](notification-delivery-semantics.md). Plaintext test
+opt-in ограничен literal loopback IP; обычная factory его не включает.
+
 **SMTP follow-up, 28 ноября 2026.** PR №62 выпущен, деревья dev/main равны.
 Дополнительно ограничены сетевые ожидания SMTP и проверены настоящий
 loopback transport, retry и просроченные ссылки. [Замечание №11 и evidence](audits/PROJECT_RECHECK_2026-11-27.md)

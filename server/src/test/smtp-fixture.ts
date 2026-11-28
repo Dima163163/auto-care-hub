@@ -6,6 +6,7 @@ type SmtpMode = 'accept' | 'reject-recipient' | 'stall-greeting' | 'stall-data'
 export async function startSmtpFixture(initialMode: SmtpMode = 'accept') {
     let mode = initialMode
     let targetRecipient: string | undefined
+    let authenticationAttempts = 0
     const sockets = new Set<Socket>()
     const messages: Array<{ recipients: string[]; raw: string; accepted: boolean }> = []
     const server = createServer(socket => {
@@ -34,7 +35,7 @@ export async function startSmtpFixture(initialMode: SmtpMode = 'accept') {
                     continue
                 }
                 if (/^(?:EHLO|HELO)\b/i.test(line)) socket.write('250-localhost\r\n250-AUTH PLAIN\r\n250 SIZE 2097152\r\n')
-                else if (/^AUTH PLAIN\b/i.test(line)) socket.write('235 2.7.0 synthetic authentication accepted\r\n')
+                else if (/^AUTH PLAIN\b/i.test(line)) { authenticationAttempts += 1; socket.write('235 2.7.0 synthetic authentication accepted\r\n') }
                 else if (/^MAIL FROM:/i.test(line)) { recipients = []; socket.write('250 2.1.0 sender accepted\r\n') }
                 else if (/^RCPT TO:/i.test(line)) {
                     const recipient = line.slice(8).trim().replace(/^<|>$/g, '')
@@ -56,6 +57,7 @@ export async function startSmtpFixture(initialMode: SmtpMode = 'accept') {
     return {
         port: address.port,
         messages,
+        get authenticationAttempts() { return authenticationAttempts },
         setMode: (nextMode: SmtpMode) => { mode = nextMode },
         setTargetRecipient: (recipient: string) => { targetRecipient = recipient },
         close: async () => {
