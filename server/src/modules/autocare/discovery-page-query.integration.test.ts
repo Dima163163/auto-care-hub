@@ -17,10 +17,15 @@ describe('database discovery pagination', () => {
     let market: AutomotiveMarketEntity
 
     beforeAll(async () => {
+        // Template rows can belong to different cities. Keep test geometry
+        // explicit so every generated branch lies within its market radius.
         await AppDataSource.query(`INSERT INTO autocare_markets
             SELECT (jsonb_populate_record(NULL::autocare_markets, to_jsonb(market) ||
-                jsonb_build_object('id', $1::text, 'cityCode', $1::text, 'launchReady', true))).*
-            FROM autocare_markets market WHERE "countryCode" = 'RU' LIMIT 1`, [marketId])
+                jsonb_build_object('id', $1::text, 'cityCode', $1::text, 'launchReady', true,
+                    'centerLatitude', 55.7558, 'centerLongitude', 37.6173, 'timezone', 'UTC'))).*
+            FROM autocare_markets market
+            JOIN autocare_market_countries country ON country.id = market."countryId" AND country.active
+            WHERE market."countryCode" = 'RU' ORDER BY market.id LIMIT 1`, [marketId])
         await AppDataSource.query(`INSERT INTO autocare_providers
             SELECT (jsonb_populate_record(NULL::autocare_providers, to_jsonb(provider) ||
                 jsonb_build_object('id', $1::text, 'name', 'Discovery SQL fixture', 'status', 'active'))).*
@@ -29,6 +34,7 @@ describe('database discovery pagination', () => {
             SELECT (jsonb_populate_record(NULL::autocare_service_locations, to_jsonb(location) ||
                 jsonb_build_object('id', gen_random_uuid(), 'providerId', $1::text, 'marketId', $2::text,
                     'zoneId', NULL, 'timezone', 'UTC', 'weeklySchedule', '{}'::jsonb, 'hours', '08:00–21:00',
+                    'latitude', 55.7558, 'longitude', 37.6173,
                     'blackoutDates', '[]'::jsonb))).*
             FROM (SELECT * FROM autocare_service_locations LIMIT 1) location CROSS JOIN generate_series(1, 5005)`, [providerId, marketId])
         await AppDataSource.query(`INSERT INTO autocare_service_offerings

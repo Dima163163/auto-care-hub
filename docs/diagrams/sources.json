@@ -2987,7 +2987,7 @@
     },
     {
       "path": "server/src/modules/autocare/discovery-page-query.integration.test.ts",
-      "sha256": "9dfddb654ece8f257bb294a86becac54978802092c1ec672b8709204c7d3c768",
+      "sha256": "c7d27cc9cdd0eaddfd7522e3b85e0cda453aa29161299e3f13c512326940a180",
       "scopes": [
         "backend"
       ]
