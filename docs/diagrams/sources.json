@@ -435,7 +435,7 @@
     },
     {
       "path": "server/src/modules/outbox/outbox.service.ts",
-      "sha256": "fd526f50b81af28a825d4ed4467aa8a55c6f25a0ae0e21add956db4e61ee2ce0",
+      "sha256": "4d009296177f0dd105605c745f87585cd8a848d26ca31b44928fb1f903e9e184",
       "scopes": [
         "outbox"
       ]

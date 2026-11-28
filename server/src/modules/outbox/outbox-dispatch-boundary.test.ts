@@ -10,9 +10,9 @@ function prepareEvent() {
     const event = Object.assign(new OutboxEventEntity(), {
         id: randomUUID(),
         type: 'email.send',
-        attempts: 1,
-        status: OutboxEventStatus.Processing,
-        lockedAt: new Date(),
+        attempts: 0,
+        status: OutboxEventStatus.Pending,
+        lockedAt: null,
         processedAt: null,
         lastError: null,
         payload: {
@@ -48,7 +48,10 @@ function prepareEvent() {
         if (typeof run !== 'function') throw new Error('Unexpected transaction signature')
         return run({ getRepository: () => ({
             createQueryBuilder: () => query,
-            save: async (events: OutboxEventEntity[]) => events,
+            save: async (events: OutboxEventEntity[]) => {
+                storedClaim = structuredClone({ ...event, payload: event.payload })
+                return events
+            },
         }) } as unknown as Parameters<typeof run>[0])
     })
     vi.spyOn(AppDataSource, 'getRepository').mockReturnValue(
@@ -58,9 +61,58 @@ function prepareEvent() {
     return { event, get storedClaim() { return storedClaim }, save, mailer }
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+})
 
 describe('outbox dispatch persistence boundary', () => {
+    it.each(['password_reset', 'password_setup', 'email_verification', 'provider_invitation'])(
+        'discards an expired %s link without calling mail transport',
+        async (template) => {
+            const { event, save, mailer } = prepareEvent()
+            event.payload.template = template
+            event.payload.expiresAt = new Date(Date.now() - 3_600_000).toISOString()
+
+            await expect(processOutboxBatch(mailer)).resolves.toMatchObject({ failed: 1, completed: 0 })
+
+            expect(mailer.send).not.toHaveBeenCalled()
+            expect(save).toHaveBeenCalledWith(expect.objectContaining({
+                status: OutboxEventStatus.DeadLetter,
+                lockedAt: null,
+                processedAt: null,
+                attempts: 1,
+                lastError: 'Email link expired before delivery. Request a new link.',
+            }))
+            expect(event.payload).not.toHaveProperty('encryptedToken')
+        },
+    )
+
+    it('expires a token exactly at its deadline', async () => {
+        vi.useFakeTimers()
+        const { event, mailer } = prepareEvent()
+        event.payload.expiresAt = new Date().toISOString()
+
+        await processOutboxBatch(mailer)
+
+        expect(mailer.send).not.toHaveBeenCalled()
+        expect(event.status).toBe(OutboxEventStatus.DeadLetter)
+    })
+
+    it.each(['password_reset', 'password_setup', 'email_verification', 'provider_invitation'])(
+        'delivers a live %s link and redacts it only after delivery',
+        async (template) => {
+            const { event, mailer } = prepareEvent()
+            event.payload.template = template
+
+            await expect(processOutboxBatch(mailer)).resolves.toMatchObject({ completed: 1, failed: 0 })
+
+            expect(mailer.send).toHaveBeenCalledTimes(1)
+            expect(event.status).toBe(OutboxEventStatus.Completed)
+            expect(event.payload).not.toHaveProperty('encryptedToken')
+        },
+    )
+
     it('propagates a failed completion write without saving a failed redacted event', async () => {
         const fixture = prepareEvent()
         const { save, mailer } = fixture

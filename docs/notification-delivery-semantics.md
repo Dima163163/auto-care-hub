@@ -18,6 +18,11 @@ processing claim available for stale recovery. SMTP acceptance and PostgreSQL
 commit are separate operations. A recovered event can deliver the same email
 again after an uncertain result.
 
+Password reset, password setup, email verification and provider invitation
+links are checked immediately before dispatch. An expired link is moved to
+`dead_letter` on its first delivery attempt and its token is redacted.
+The user must request a fresh link through the corresponding account action.
+
 ## Booking reminders
 
 The maintenance worker queues a booking reminder when the appointment is in
