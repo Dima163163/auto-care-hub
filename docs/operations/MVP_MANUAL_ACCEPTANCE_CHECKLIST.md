@@ -34,7 +34,7 @@
 - [ ] `/` — landing/search form.
 - [ ] `/services?service=oil-change` — результаты, карточки и карта.
 - [ ] `/services/api-proservice-moscow` — публичный профиль, галерея и контакты.
-- [ ] `/autocare-request` — создание/просмотр заявки и ошибки формы.
+- [ ] `/services/:id/request` — создание заявки и ошибки формы. Открыть запись из карточки выбранного сервиса с выбранной услугой. Для mock-каталога использовать карточку `/services/api-proservice-moscow`.
 - [ ] `/owner/dashboard` — обзор владельца.
 - [ ] `/owner/autocare-providers` — список сервисов владельца.
 - [ ] `/owner/autocare-requests` — заявки и календарный блок.
