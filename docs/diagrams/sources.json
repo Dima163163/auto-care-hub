@@ -53,7 +53,7 @@
   "sources": [
     {
       "path": "docs/architecture/AUTOCARE_RESPONSIBILITIES.md",
-      "sha256": "7468995bb35474826508f8f012817428729009741bc3b7fc6734523b96e4de1f",
+      "sha256": "e126c2de6b8ade7251222bc899c5ec823f0dcf4504c77e5510b57136093e8b2d",
       "scopes": [
         "backend"
       ]
@@ -305,7 +305,7 @@
     },
     {
       "path": "server/src/modules/autocare/autocare.routes.ts",
-      "sha256": "20014a7dff9f220f10839e263a2f0e1b4cde970530a45a12045636030558d69d",
+      "sha256": "793ad15fa246ce757923f48d538ab017dcfb2aaa28637014a59d85d5ae718719",
       "scopes": [
         "auth",
         "backend",
@@ -3023,6 +3023,97 @@
     {
       "path": "src/shared/api/api-request-locale.test.ts",
       "sha256": "495af5638cc6d88408d589badce29f8b4b48bfdb20523cbdc0f4f3fec010be35",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "docs/API_CONTRACT.md",
+      "sha256": "f805e9ebb991d9dd3926da0364d820a730d6d656ddee31a2ab00a1a40489710e",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "docs/operations/MOCK_BACKEND_ROUTE_SNAPSHOT.json",
+      "sha256": "5582be3edbb3e990c4529f7ce16d108f9afffa8b28c83999e82db4f28f93333d",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "docs/operations/NEXT_ROUTE_MATRIX_2026-08-25.md",
+      "sha256": "a5dede1e86144ece4ab9529309c3925197b74fea1321c93382465733fc9541fa",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/public-provider-index.service.ts",
+      "sha256": "258e344b4231d26719e99ff9d59bfae4d438333a429abd3889065766124002ac",
+      "scopes": [
+        "backend"
+      ]
+    },
+    {
+      "path": "server/src/modules/autocare/public-provider-index.integration.test.ts",
+      "sha256": "947cc93e944a76a32642adf7bd6879b1ee374f6c221a8f3f2cbd7b5292e89f50",
+      "scopes": [
+        "backend"
+      ]
+    },
+    {
+      "path": "src/app/seo/provider-sitemap.ts",
+      "sha256": "f2d7bddcfb37e8ac4168d1c6d65c34bd4928d88dc16698cc499568f2336f1828",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/seo/public-seo.ts",
+      "sha256": "f8bc6df7c0b7fcabbdb587e36683f9dc05a5cd3f5db0f88aaeb42d658023bfa0",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/seo/sitemap-response.ts",
+      "sha256": "8e3f5747694b7c520ef545834bf52c2e6ec6d8e29d445dd789c78f0fda43108d",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/seo/provider-sitemap.test.ts",
+      "sha256": "7427fba4d08ef9ac5148b70c76e70d9f5057214b9518e8e6ba8b31422608d6af",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/seo/sitemap-response.test.ts",
+      "sha256": "776dddfad318e11a287a6c29a755339117bcaf6d09dbb18b51cb1b2c095a8a62",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/sitemap.xml/route.route.ts",
+      "sha256": "fb8097d15c9a1e1f1a4d84670e4ddf1481c31b5ebb5a111c8600acbb03a4ad70",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/sitemaps/[page]/route.route.ts",
+      "sha256": "afea1229f808f0f74a3011ca757a1eca943a55fec7d0349235681a508f1338bc",
+      "scopes": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "src/app/services/[providerId]/page.page.tsx",
+      "sha256": "b2d64ff07de87cfe56e7f48d2450001d6b0043f48b81deb5cec4f115f126b14b",
       "scopes": [
         "frontend"
       ]

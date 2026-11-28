@@ -1,5 +1,7 @@
 # AutoCare Hub API Contract
 
+SEO inventory added 28 November 2026. GET /v1/seo/providers accepts an optional UUID cursor and limit 1–5000 (default 1000). It returns { items: UUID[], nextCursor: UUID | null } ordered by provider UUID. Only active providers with published offers in enabled, launch-ready markets and active countries are included. Reading this inventory records no analytics.
+
 This document is the human-readable contract shared by the Fastify backend,
 the React real API client, and the MSW mock handlers. All paths below are
 relative to the configured API base URL and include the `/api` prefix. The

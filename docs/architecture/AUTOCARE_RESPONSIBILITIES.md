@@ -11,7 +11,7 @@ the concrete use case. Helpers are imported directly from their owning module.
 | Quote | `request-quote.service` | Quote acceptance, capacity, booking snapshot and bonuses stay in one original transaction |
 | Scheduling | `request-availability.service`, `request-reschedule.service`, `request-transition.service` | Capacity locks, expiry and status transitions |
 | Request helpers | `request-access.service`, `request-response`, `request-snapshots`, `request-idempotency`, `request-effects.service`, `request-errors` | Explicit authorization, mapping and effects |
-| Public discovery | `catalog-read.service`, `public-market-access.service`, `provider-discovery.service`, `discovery-page-query`, `discovery-geo` | Launch-ready markets, SQL filters/ranking/count and cursor page, public profile access |
+| Public discovery | `catalog-read.service`, `public-market-access.service`, `provider-discovery.service`, `discovery-page-query`, `public-provider-index.service`, `discovery-geo` | Launch-ready markets, SQL filters/ranking/count and cursor page, public profile access |
 | Provider management | `provider-create.service`, `provider-workspace.service`, `provider-resources.service`, `provider-media.service`, `provider-read.service`, `provider-guards` | Provider/location membership and storage boundaries |
 | Reviews | `provider-review-read-model.service`, `provider-reviews-read.service`, `provider-reviews-write.service`, `provider-review-promo.service` | SQL location scope, verified review uniqueness and one-time edit authorization |
 | Chat | `chat-read.service`, `chat-thread.service`, `chat-messaging.service`, `chat-attachment.service` | Bounded reads, participant access, locks and private attachments |
