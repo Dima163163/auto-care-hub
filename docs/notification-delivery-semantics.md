@@ -23,6 +23,13 @@ links are checked immediately before dispatch. An expired link is moved to
 `dead_letter` on its first delivery attempt and its token is redacted.
 The user must request a fresh link through the corresponding account action.
 
+The PostgreSQL [recovery regression](../server/src/modules/outbox/outbox-recovery.integration.test.ts)
+injects a completion-write failure with a real database trigger. It verifies
+the committed claim and original token survive, fresh claims are not retried,
+stale claims recover, and an exhausted final claim is dead-lettered without
+another delivery. All four expired token templates are also checked against
+persisted rows. The mail transport is synthetic; this is not SMTP acceptance.
+
 ## Booking reminders
 
 The maintenance worker queues a booking reminder when the appointment is in
