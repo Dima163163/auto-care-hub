@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseline": "30dd6b33577b0d3f2b8f6ade05a74b744cff5b43",
-  "verifiedOn": "2026-11-06",
+  "verifiedOn": "2026-11-28",
   "description": "Selected source anchors and directory names; not exhaustive architecture correctness evidence.",
   "diagrams": [
     {
@@ -770,7 +770,7 @@
     },
     {
       "path": "server/.env.example",
-      "sha256": "c3b8d1106b2d74298e2844e5b13ba0006a4eb3672bc6376dc0e595b69b191d51",
+      "sha256": "d2a565524dbff6643959c611c38da6c1b2b6c8cff1b6a0191cf2a738953e3a86",
       "scopes": [
         "runtime"
       ]
@@ -3117,6 +3117,36 @@
       "scopes": [
         "frontend"
       ]
+    },
+    {
+      "path": "server/src/shared/mail/smtp-mailer.ts",
+      "sha256": "a314d8fd9c90f45dd336b80025944bda292cb98f85711d4b3cdcc148afbfe655",
+      "scopes": [
+        "outbox",
+        "security"
+      ]
+    },
+    {
+      "path": "server/src/modules/outbox/outbox-smtp.integration.test.ts",
+      "sha256": "a3aa81ac359387ff779cfbee5bc4ebcf82fa3e05423f79cbdc03cab115ac1b0d",
+      "scopes": [
+        "outbox"
+      ]
+    },
+    {
+      "path": "server/src/test/smtp-fixture.ts",
+      "sha256": "2956bf6ce3996780043f2016dc6b76467078f7291c1ff85b2b9bb2a30123070b",
+      "scopes": [
+        "outbox"
+      ]
+    },
+    {
+      "path": "server/src/shared/mail/smtp-mailer.test.ts",
+      "scopes": [
+        "outbox",
+        "security"
+      ],
+      "sha256": "2fdf5160bdd9f6d1e256ebd6695ad4fc58dbb8f1a3150b33eb53753110e54107"
     }
   ],
   "inventories": [
